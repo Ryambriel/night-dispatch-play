@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Night Dispatch",
+  "short_name": "Night Dispatch",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#202329",
+  "theme_color": "#202329",
+  "icons": [
+    {
+      "src": "./night-dispatch-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./night-dispatch-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
