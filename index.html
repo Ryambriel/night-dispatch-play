@@ -3,18 +3,18 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./night-dispatch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./night-dispatch-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<meta name="description" content="Keep a tiny rainy freight depot moving. Work the switch, hire hands and open new freight lines."><link rel="stylesheet" href="./style-foundry-1.css"><script defer src="./sim-foundry-1.js"></script><script defer src="./scene-foundry-1.js"></script><script defer src="./game-foundry-1.js"></script></head><body>
+<meta name="description" content="Keep a tiny rainy freight depot moving. Work the switch, hire hands and open new freight lines."><link rel="stylesheet" href="./style-relief-1.css"><script defer src="./sim-relief-1.js"></script><script defer src="./scene-relief-1.js"></script><script defer src="./game-relief-1.js"></script></head><body>
 <main class="yard">
 <div class="world">
 <header><div class="wordmark"><span>CANAL PARCEL COMPANY</span><h1>Night Dispatch</h1></div><button id="camera" class="enamel" aria-pressed="false">↻ View</button></header>
 <p class="district" id="district"></p>
-<div id="viewport"><canvas id="depot" width="960" height="520" aria-label="A miniature warehouse with two conveyor belts and two trucks. Workers move as parcels leave."></canvas></div>
+<div id="viewport"><canvas id="depot" width="960" height="520" aria-label="A miniature warehouse with two conveyor belts. Trucks and workers move parcels."></canvas></div>
 <p id="renderWarning" hidden>Depot view unavailable. Your line is still running.</p>
 <section class="switchyard" aria-label="Mechanical route switch"><div class="switchname"><span>TRACK SWITCH</span><b id="onlineRate"></b></div><div class="switches"><button data-route="north" aria-pressed="true" aria-label="North dock"><i></i>North <small id="northCount">8</small></button><button data-route="split" aria-pressed="false"><i></i>Split load</button><button data-route="river" aria-pressed="false" aria-label="River dock"><i></i>River <small id="riverCount">0</small></button></div></section>
 <div class="dispatch"><b id="reading">One dock is doing all the work.</b><p id="tip"></p></div>
 </div>
 <aside class="counter"><div class="till"><div><span>DEPOT TILL</span><strong id="cash">$0</strong></div><div><span>PER PARCEL</span><b id="fare">$2</b></div></div>
-<section class="rack"><header><h2>Parts counter</h2><span>01—03</span></header><div id="upgradeList"></div></section>
+<section class="rack"><header><h2>Parts counter</h2><span>STOCK LIST</span></header><div id="upgradeList"></div><div id="reliefCard" hidden><b id="reliefTitle"></b><p id="reliefNote"></p></div></section>
 <section class="ticket"><div class="ticket-head"><span id="shiftNumber">WAYBILL 01</span><b id="bonus">+$14</b></div><h2 id="contractTitle">Open the depot</h2><p id="objective"></p><div class="gauge"><progress id="meter" aria-label="Waybill progress" max="14" value="0"></progress><b id="progress">0/14</b></div><p id="dockGoal" hidden></p><p id="pairGoal" hidden></p>
 <div id="franchise" hidden><b id="offerTitle"></b><p id="offerNote"></p><button id="expand">Open line</button></div></section>
 
