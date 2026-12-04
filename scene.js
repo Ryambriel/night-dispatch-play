@@ -50,7 +50,8 @@
     }
     m.box(x,0,z,.10,2.82,.10,'515044');
     m.box(x,2.72,z,.52,.24,.50,'5b5142');
-    m.box(x,2.68,z,.38,.04,.35,'f3c57c');
+    m.box(x,2.68,z,.38,.04,.35,'ffdf86');
+    for(let j=0;j<5;j++)m.tile(x-.64+j*.29,.048,z+.37-j*.085,.27,.043,'99805a');
   }
   function truck(m,x,z,c){
     m.tile(x,.02,z,2.85,1.9,'1e2525');
@@ -96,8 +97,8 @@
     for(let i=0;i<4;i++){
       const x=-5.55+i*1.50;
       m.box(x,.86,-4.565,1.43,2,.105,'343e3e');
-      m.box(x,.94,-4.495,1.29,1.78,.052,['374b50','35454e','3e5353','35454c'][i]);
-      m.box(x,1.81,-4.459,1.28,.055,.018,'5d6154');
+      m.box(x,.94,-4.495,1.29,1.78,.052,['c58952','e2af71','b87a4f','ad7556'][i]);
+      m.box(x,1.81,-4.459,1.28,.055,.018,'6d5d4a');
       m.box(x,.95,-4.459,.048,1.75,.018,'5a6055');
       for(let j=0;j<5;j++) {
         const dx=(j*11%19/19-.5)*1.18;
@@ -157,6 +158,13 @@
   }
   function dynamic(s,t){
     const m=new Mesh();
+    // The yard clock is a physical object, not another HUD meter.
+    m.box(5.25,2.12,-4.49,1.07,1.07,.08,'ead3a2');
+    m.box(5.25,2.68,-4.40,.07,.35,.05,'453f36');
+    m.box(5.25+Math.sin(s.tick/190)*.13,2.67,-4.35,.28,.06,.05,'9f583d');
+    for(let j=0;j<Math.min(3,s.upgrades.rollers);j++)for(const z of [-2.05,1.94])m.box(-3.2+j*1.26,.58,z,.18,.045,1.23,'bd9858');
+    if(s.upgrades.trucks)for(const z of [-2.05,1.94])for(let j=0;j<s.upgrades.trucks;j++)m.box(6.29+j*.28,1.72,z,.18,.24,.61,'b47d45');
+    const dyes=['dfb87c','80b6aa','d99275','9e9fc6'];
     const route=s.route==='split'?[0,1]:s.route==='north'?[0]:[1];
     for(const i of [0,1]){
       const z=i===0?-2.05:1.94,c=i===0?'b78550':'69a39a',q=s.q[i];
@@ -173,6 +181,7 @@
           x=3.86-mod*.81+((mod%3+.2)*movement*.07),yy=j>=9?1.01:.60,
           side=j>=9?.19:(mod%2?.15:-.15);
         packageAt(m,x,yy,z+side,(j+i+s.shift)%4,((j%3)-1)*.08);
+        if(s.district)m.box(x,yy+.385,z+side,.10,.05,.35,dyes[s.district%4]);
       }
       if(q>9){
         m.box(3.55,.93,z-.68,.22,.08,.24,'873f32');
@@ -210,8 +219,8 @@
     return new Float32Array(r);
   }
   function basis(canvas,turn){
-    const back=unit(turn?[-.59,.73,.94]:[.53,.80,1.13]),right=unit(cross([0,1,0],back)),up=cross(back,right),center=[-.19,1.75,-.38];
-    const aspect=canvas.width/canvas.height,scaleX=Math.max(10.68,6.28*aspect),scaleY=scaleX/aspect;
+    const back=unit(turn?[-.59,.73,.94]:[.53,.80,1.13]),right=unit(cross([0,1,0],back)),up=cross(back,right),center=[-.19,.92,-.38];
+    const aspect=canvas.width/canvas.height,scaleX=Math.max(10.25,5.25*aspect),scaleY=scaleX/aspect;
     return {back,right,up,center,scaleX,scaleY};
   }
   function webgl(canvas){
@@ -235,7 +244,7 @@
     for(const u of ['uR','uU','uB','uC','uScale'])uniforms[u]=gl.getUniformLocation(prog,u);
     gl.enableVertexAttribArray(a);gl.enableVertexAttribArray(b);
     gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-    gl.clearColor(.077,.098,.102,1);
+    gl.clearColor(32/255,35/255,41/255,1);
     const staticBuffer=gl.createBuffer(),moving=gl.createBuffer();
     const staticVerts=buildDepot().vertices();
     gl.bindBuffer(gl.ARRAY_BUFFER,staticBuffer);gl.bufferData(gl.ARRAY_BUFFER,staticVerts,gl.STATIC_DRAW);
@@ -271,7 +280,7 @@
       if(cache!==key){
         staticLayer.width=canvas.width;staticLayer.height=canvas.height;
         const a=staticLayer.getContext('2d',{alpha:false});
-        a.fillStyle='#14191a';a.fillRect(0,0,canvas.width,canvas.height);
+        a.fillStyle='#202329';a.fillRect(0,0,canvas.width,canvas.height);
         paint(a,depot.faces,v,proj);cache=key;
       }
       ctx.drawImage(staticLayer,0,0);paint(ctx,dynamic(s,t).faces,v,proj);

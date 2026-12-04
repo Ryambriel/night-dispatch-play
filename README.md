@@ -2,6 +2,8 @@
 
 [Play Night Dispatch](https://ryambriel.github.io/night-dispatch-play/)
 
-Reroute parcels and run a rainy 3D depot. Works with keyboard or touch in a browser.
+![Cover art for Night Dispatch](thumbnail.webp)
 
-This repository contains only the static browser build served by GitHub Pages. The development repository stays private.
+Run a 3D depot after dark.
+
+This repository contains the browser build served by GitHub Pages. The development repository is private.

@@ -1,7 +1,7 @@
 'use strict';
 (function(){
   const S=globalThis.DepotSim,$=id=>document.getElementById(id),KEY='night-dispatch-v1';
-  const dollars=n=>'$'+Math.floor(n).toLocaleString(),qty=n=>Math.floor(n).toLocaleString();
+  const dollars=n=>'$'+(n<1e7?Math.floor(n).toLocaleString():Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:2}).format(n)),qty=n=>Math.floor(n).toLocaleString();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const routeButtons=[...document.querySelectorAll('[data-route]')];
   const labels={'north':'North dock','split':'both docks','river':'River dock'};
@@ -26,8 +26,11 @@
     const b=document.createElement('button');
     b.type='button';b.className='upgrade';b.dataset.upgrade=id;
     const details=document.createElement('span'),name=document.createElement('b'),d=document.createElement('small'),price=document.createElement('span');
-    price.className='upgrade-price';details.append(name,d);b.append(details,price);$('upgradeList').append(b);
-    copy(d,u.description);
+    const badge=document.createElement('span');badge.className='badge';badge.setAttribute('aria-hidden','true');
+    const paths={crew:'M3 13h18M5 12c0-5 3-8 7-8s7 3 7 8M10 5v5m4-5v5M6 17h12',rollers:'M3 17l14-10 4 4L7 21zM6 16l3 3m1-6 3 3m1-6 3 3',trucks:'M3 6h11v10H3zm11 4h4l3 4v2h-7m-6 2a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0'};
+    badge.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="'+paths[id]+'"/></svg>';
+    price.className='upgrade-price';details.append(name,d);b.append(badge,details,price);$('upgradeList').append(b);
+    copy(d,u.description);b.title=u.description;
     b.addEventListener('click',()=>{
       if(!S.buy(state,id))return;
       flash(u.name+' upgraded to level '+state.upgrades[id]+'.');save();update();
@@ -54,11 +57,16 @@
     }
   }
   function update(){
-    const info=S.diagnose(state),contract=S.SHIFTS[state.shift],n=state.total-state.shiftStart;
+    const info=S.diagnose(state),contract=S.contract(state),n=state.total-state.shiftStart;
     copy($('cash'),dollars(state.cash));copy($('total'),qty(state.total));copy($('incoming'),String(state.inbound));
     copy($('northCount'),String(state.q[0]));copy($('riverCount'),String(state.q[1]));
-    $('northFill').style.width=Math.round(state.q[0]/S.MAX_QUEUE*100)+'%';$('riverFill').style.width=Math.round(state.q[1]/S.MAX_QUEUE*100)+'%';
-    copy($('shiftNumber'),state.won?'OVERTIME · '+String(state.cycles+1).padStart(2,'0'):'ORDER '+String(state.shift+1).padStart(2,'0'));
+    copy($('district'),'LINE '+String(state.district+1).padStart(2,'0')+'  /  '+S.lineName(state.district));
+    copy($('fare'),dollars(S.fare(state)));
+    copy($('shiftNumber'),'WAYBILL '+String(state.won?state.cycles+4:state.shift+1).padStart(3,'0'));
+    const offer=S.expansion(state);$('franchise').hidden=!state.won;
+    copy($('offerTitle'),'Next line: '+offer.name);
+    copy($('offerNote'),(state.localOrders<2?'Finish '+(2-state.localOrders)+' more waybill'+(state.localOrders===1?'':'s')+'. ':'')+'New yard, fresh parts. Keep cash. Earn '+dollars(offer.nextFare)+' per parcel.');
+    copy($('expand'),'Open line · '+dollars(offer.price));$('expand').disabled=!offer.eligible||state.cash<offer.price;
     copy($('bonus'),'+'+dollars(contract.bonus));copy($('objective'),contract.copy);copy($('contractTitle'),contract.name);
     $('meter').max=contract.quota;$('meter').value=Math.min(n,contract.quota);
     copy($('progress'),Math.min(n,contract.quota)+'/'+contract.quota);
@@ -67,14 +75,14 @@
     copy($('reading'),info.title);copy($('tip'),info.tip);$('reading').closest('.dispatch').dataset.reading=info.id;
     const r=S.lanes(state),ship=S.shipping(state),capacity=state.route==='split'?ship[0]+ship[1]:state.route==='north'?ship[0]:ship[1];
     copy($('onlineRate'),'UP TO '+Math.round(Math.min(r.demand,r.belt,capacity)*60)+' / MIN');
-    copy($('routeNote'),info.id==='route'?'One dock is backing up. Try Split load.':'Numbers show parcels waiting at each dock.');
+
     for(const b of routeButtons){
       b.setAttribute('aria-pressed',String(b.dataset.route===state.route));
       b.dataset.suggested=String(info.id==='route'&&b.dataset.route==='split');
     }
     for(const {id,u,b,name,price} of changes){
       const cost=S.cost(state,id),lv=state.upgrades[id];
-      copy(name,u.name+(lv?' · '+lv:''));copy(price,cost===null?'MAX':dollars(cost));
+      copy(name,u.name+(lv?' '+['','Ⅰ','Ⅱ','Ⅲ'][lv]:''));copy(price,cost===null?'MAX':dollars(cost));
       b.disabled=cost===null||state.cash<cost;
       b.dataset.suggested=String(info.id===id&&cost!==null);
     }
@@ -98,6 +106,7 @@
     if(Object.hasOwn(map,e.key)){e.preventDefault();changeRoute(map[e.key]);}
     else if(e.key.toLowerCase()==='v'){e.preventDefault();camera();}
   });
+  $('expand').addEventListener('click',()=>{if(!S.expand(state))return; flash(S.lineName(state.district)+' is open. '+dollars(S.fare(state))+' per parcel.');save();update();});
   $('reset').addEventListener('click',()=>{$('confirmReset').hidden=!$('confirmReset').hidden;});
   $('confirmReset').addEventListener('click',()=>{
     state=S.fresh(Date.now());accum=0;save();visualTick=-1;

@@ -1,79 +1,16 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#171e1d">
-<title>Night Dispatch</title>
-<meta name="description" content="A small idle game about getting a rainy parcel depot moving.">
-<link rel="stylesheet" href="./style.css">
-<script defer src="./sim.js"></script>
-<script defer src="./scene.js"></script>
-<script defer src="./game.js"></script>
-</head>
-<body>
-<main class="depot">
-  <header class="masthead">
-    <div class="brand">
-      <span class="mark" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M4 11h17v14H4zm17 5h6l4 5v4H21M6 16h10M1 20h10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="26" r="3" fill="#18201e" stroke="currentColor" stroke-width="2"/><circle cx="26" cy="26" r="3" fill="#18201e" stroke="currentColor" stroke-width="2"/></svg></span>
-      <div><p class="kicker">BAY 04 · NIGHT SHIFT</p><h1>Night Dispatch</h1></div>
-    </div>
-    <a href="https://github.com/Ryambriel/night-dispatch-play">GitHub</a>
-  </header>
-
-  <div class="layout">
-    <section class="floor" aria-label="Depot floor and routing controls">
-      <div class="floor-label">
-        <p><span class="live-dot" aria-hidden="true"></span> DEPOT OPEN <span class="run-hyphen">/</span> <span class="dim">RAIN</span></p>
-        <button id="camera" class="bare" type="button" aria-pressed="false">↻ View</button>
-      </div>
-      <div id="viewport" class="viewport">
-        <canvas id="depot" width="960" height="580" aria-label="3D view of two loading belts and parcel trucks. The dispatch log below reports jams and earnings."></canvas>
-      </div>
-      <div id="renderWarning" class="quiet" hidden>3D display unavailable. All depot controls still work.</div>
-      <section class="switchyard" aria-labelledby="routeLabel">
-        <header><h2 id="routeLabel">Routing board</h2><span id="onlineRate" class="kicker"></span></header>
-        <div class="switches" aria-label="Route incoming parcels">
-          <button data-route="north" type="button" aria-pressed="true"><small>A</small><strong>North</strong><span id="northCount">8</span><i id="northFill"></i></button>
-          <button data-route="split" class="split" type="button" aria-pressed="false"><small>⇄</small><strong>Split load</strong></button>
-          <button data-route="river" type="button" aria-pressed="false"><small>B</small><strong>River</strong><span id="riverCount">0</span><i id="riverFill"></i></button>
-        </div>
-        <p id="routeNote" class="queue-note">Numbers show parcels waiting at each dock.</p>
-      </section>
-    </section>
-
-    <aside class="desk" aria-label="Dispatch desk">
-      <section class="register" aria-label="Depot ledger">
-        <div><p class="kicker">CASH</p><strong id="cash">$0</strong></div>
-        <div><p class="kicker">SENT</p><strong id="total">0</strong></div>
-        <div><p class="kicker">INTAKE</p><strong id="incoming">3</strong></div>
-      </section>
-
-      <section id="contract" class="ticket" aria-labelledby="contractTitle">
-        <div class="ticket-top"><span id="shiftNumber">ORDER 01</span><span id="bonus">+$14</span></div>
-        <h2 id="contractTitle">Open the depot</h2>
-        <p id="objective">Send 14 parcels and use both docks.</p>
-        <div class="ticket-progress"><progress id="meter" value="0" max="14" aria-label="Order progress"></progress><span id="progress">0/14</span></div>
-        <p id="dockGoal" class="branch-tally" hidden></p>
-      </section>
-      <div class="dispatch">
-        <span class="pin" aria-hidden="true">⋮</span>
-        <div><h2 id="reading">One dock is doing all the work.</h2><p id="tip">Split the load to send new parcels to both trucks.</p></div>
-      </div>
-      <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
-      <section class="upgrades" aria-labelledby="upgradeTitle">
-        <h2 id="upgradeTitle">Maintenance</h2>
-        <div id="upgradeList"></div>
-      </section>
-      <details class="help">
-        <summary>Shift notes</summary>
-        <p>Parcels arrive and ship automatically. Change the route when one dock backs up. The maintenance desk tells you what each upgrade does.</p>
-        <p>Progress saves in this browser. The depot runs for up to 30 minutes while you’re away. Keyboard: <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> route, <kbd>V</kbd> change view.</p>
-        <div class="reset"><button id="reset" class="bare" type="button">Reset depot</button><button id="confirmReset" class="bare" type="button" hidden>Confirm reset</button></div>
-      </details>
-    </aside>
-  </div>
-  <footer><span>NIGHT DISPATCH / PLAYTEST</span><span>LOCAL SAVE · OFFLINE EARNINGS</span></footer>
-</main>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#202329"><title>Night Dispatch · Canal Parcel Company</title><meta name="description" content="Keep a tiny rainy freight depot moving. Work the switch, hire hands and open new freight lines."><link rel="stylesheet" href="./style.css?v=yard-2"><script defer src="./sim.js?v=yard-2"></script><script defer src="./scene.js?v=yard-2"></script><script defer src="./game.js?v=yard-2"></script></head><body>
+<main class="yard">
+<div class="world">
+<header><div class="wordmark"><span>CANAL PARCEL COMPANY</span><h1>Night Dispatch</h1></div><button id="camera" class="enamel" aria-pressed="false">↻ View</button></header>
+<p class="district" id="district"></p>
+<div id="viewport"><canvas id="depot" width="960" height="520" aria-label="A miniature warehouse with two conveyor belts and two trucks. Workers move as parcels leave."></canvas></div>
+<p id="renderWarning" hidden>Depot view unavailable. Your line is still running.</p>
+<section class="switchyard" aria-label="Mechanical route switch"><div class="switchname"><span>TRACK SWITCH</span><b id="onlineRate"></b></div><div class="switches"><button data-route="north" aria-pressed="true" aria-label="North dock"><i></i>North <small id="northCount">8</small></button><button data-route="split" aria-pressed="false"><i></i>Split load</button><button data-route="river" aria-pressed="false" aria-label="River dock"><i></i>River <small id="riverCount">0</small></button></div></section>
+</div>
+<aside class="counter"><div class="till"><div><span>DEPOT TILL</span><strong id="cash">$0</strong></div><div><span>PER PARCEL</span><b id="fare">$2</b></div></div>
+<section class="rack"><header><h2>Parts counter</h2><span>01—03</span></header><div id="upgradeList"></div></section>
+<section class="ticket"><div class="ticket-head"><span id="shiftNumber">WAYBILL 01</span><b id="bonus">+$14</b></div><h2 id="contractTitle">Open the depot</h2><p id="objective"></p><div class="gauge"><progress id="meter" aria-label="Waybill progress" max="14" value="0"></progress><b id="progress">0/14</b></div><p id="dockGoal" hidden></p>
+<div id="franchise" hidden><b id="offerTitle"></b><p id="offerNote"></p><button id="expand">Open line</button></div></section>
+<div class="dispatch"><b id="reading">One dock is doing all the work.</b><p id="tip"></p></div>
+<details class="notes"><summary>Night ledger</summary><p><b id="total">0</b> parcels sent · <b id="incoming">3</b> waiting at intake.</p><p>Switch to Split load to serve both bays. Buy parts to clear bottlenecks. After the first three waybills, shipping pays for new freight lines. Your till and shipping record carry over.</p><p>Saved on this device. Away earnings: 30 minutes maximum. Keys: 1 / 2 / 3 to route, V to turn the model.</p><button id="reset">Reset depot</button> <button id="confirmReset" hidden>Confirm reset</button></details>
+</aside><p id="notice" role="status" aria-live="polite" hidden></p></main></body></html>
