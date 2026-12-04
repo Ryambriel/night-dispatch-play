@@ -99,17 +99,22 @@
     turn=!turn;visualTick=-1;$('camera').setAttribute('aria-pressed',String(turn));
   }
   $('camera').addEventListener('click',camera);
+  const restartButton=$('restart'),restartDialog=$('restartDialog');
   document.addEventListener('keydown',e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.target.matches?.('input,textarea,select,[contenteditable]'))return;
+    if(restartDialog.open||e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.target.matches?.('input,textarea,select,[contenteditable]'))return;
     const map={1:'north',2:'split',3:'river'};
     if(Object.hasOwn(map,e.key)){e.preventDefault();changeRoute(map[e.key]);}
     else if(e.key.toLowerCase()==='v'){e.preventDefault();camera();}
   });
   $('expand').addEventListener('click',()=>{if(!S.expand(state))return; flash(S.lineName(state.district)+' is open. '+dollars(S.fare(state))+' per parcel.');save();update();});
-  $('reset').addEventListener('click',()=>{$('confirmReset').hidden=!$('confirmReset').hidden;});
-  $('confirmReset').addEventListener('click',()=>{
-    state=S.fresh(Date.now());accum=0;save();visualTick=-1;
-    $('confirmReset').hidden=true;flash('Back at the beginning of the night shift.');update();
+  restartButton.addEventListener('click',()=>restartDialog.showModal());
+  restartDialog.addEventListener('close',()=>restartButton.focus());
+  $('confirmRestart').addEventListener('click',()=>{
+    if(!restartDialog.open)return;
+    const now=Date.now();
+    state=S.fresh(now);last=performance.now();accum=0;saveAfter=0;runtime=0;visualTick=-1;
+    if(turn)camera();
+    save(now);restartDialog.close();flash('Back at the beginning of the night shift.');update();
   });
   document.addEventListener('visibilitychange',presence);
   window.addEventListener('pagehide',pause);window.addEventListener('pageshow',presence);
