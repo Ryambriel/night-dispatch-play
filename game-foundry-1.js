@@ -1,0 +1,140 @@
+'use strict';
+(function(){
+  const S=globalThis.DepotSim,$=id=>document.getElementById(id),KEY='night-dispatch-v1';
+  const dollars=n=>'$'+(n<1e7?Math.floor(n).toLocaleString():Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:2}).format(n)),qty=n=>Math.floor(n).toLocaleString();
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const routeButtons=[...document.querySelectorAll('[data-route]')];
+  const labels={'north':'North dock','split':'both docks','river':'River dock'};
+  function load(){
+    try{return JSON.parse(localStorage.getItem(KEY));}catch{return null;}
+  }
+  const initial=S.resume(load(),Date.now());let state=initial.state,last=performance.now(),accum=0,saveAfter=0,
+    pausedAt=0,shownUntil=0,runtime=0,lastFrame=-1000,visualTick=-1,turn=false,scene=null;
+  function save(now=Date.now()){
+    state.last=now;try{localStorage.setItem(KEY,JSON.stringify(state));}catch{/* storage disabled */}
+  }
+  try{
+    scene=globalThis.DepotView.make($('depot'));
+    $('viewport').dataset.renderer=scene.type;
+    scene.canvas.addEventListener('webglcontextlost',()=>{
+      $('renderWarning').hidden=false;scene=null;
+    });
+  }catch(e){$('renderWarning').hidden=false;}
+  const copy=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
+  const changes=[];
+  for(const [id,u] of Object.entries(S.UPGRADES)){
+    const b=document.createElement('button');
+    b.type='button';b.className='upgrade';b.dataset.upgrade=id;
+    const details=document.createElement('span'),name=document.createElement('b'),d=document.createElement('small'),price=document.createElement('span');
+    const badge=document.createElement('span');badge.className='badge';badge.setAttribute('aria-hidden','true');
+    const paths={crew:'M3 13h18M5 12c0-5 3-8 7-8s7 3 7 8M10 5v5m4-5v5M6 17h12',rollers:'M3 17l14-10 4 4L7 21zM6 16l3 3m1-6 3 3m1-6 3 3',trucks:'M3 6h11v10H3zm11 4h4l3 4v2h-7m-6 2a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0'};
+    badge.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="'+paths[id]+'"/></svg>';
+    price.className='upgrade-price';details.append(name,d);b.append(badge,details,price);$('upgradeList').append(b);
+    copy(d,u.description);b.title=u.description;
+    b.addEventListener('click',()=>{
+      if(!S.buy(state,id))return;
+      flash(u.name+' upgraded to level '+state.upgrades[id]+'.');save();update();
+    });
+    changes.push({id,u,b,name,price});
+  }
+  function presence(){
+    if(document.visibilityState==='hidden')pause();
+    else if(pausedAt){
+      const now=Date.now(),res=S.resume(state,now);
+      state=res.state;pausedAt=0;last=performance.now();accum=0;
+      returning(res);update();
+    }
+  }
+  function pause(){
+    if(!pausedAt){pausedAt=Date.now();save(pausedAt);}
+  }
+  function flash(s,ms=5500){
+    copy($('notice'),s);$('notice').hidden=false;shownUntil=Date.now()+ms;
+  }
+  function returning(res){
+    if(res.elapsed>0&&res.delivered>0){
+      flash(qty(res.delivered)+' parcels shipped while you were away · '+dollars(res.gain)+(res.limited?' (30 min cap)':''),9000);
+    }
+  }
+  function update(){
+    const info=S.diagnose(state),contract=S.contract(state),n=state.total-state.shiftStart;
+    copy($('cash'),dollars(state.cash));copy($('total'),qty(state.total));copy($('incoming'),String(state.inbound));
+    copy($('northCount'),String(state.q[0]));copy($('riverCount'),String(state.q[1]));
+    copy($('district'),'LINE '+String(state.district+1).padStart(2,'0')+'  /  '+S.lineName(state.district));
+    copy($('fare'),dollars(S.fare(state)));
+    copy($('shiftNumber'),'WAYBILL '+String(state.won?state.cycles+4:state.shift+1).padStart(3,'0'));
+    const offer=S.expansion(state);$('franchise').hidden=!state.won;
+    copy($('offerTitle'),'Next line: '+offer.name);
+    copy($('offerNote'),(state.localOrders<2?'Finish '+(2-state.localOrders)+' more waybill'+(state.localOrders===1?'':'s')+'. ':'')+'Pay the lease; keep remaining cash, route and shipping record. Parts reset and a new waybill starts at '+dollars(offer.nextFare)+' per parcel.'+(state.district===0?' First job: matched loads for the foundry.':''));
+    copy($('expand'),'Open line · '+dollars(offer.price));$('expand').disabled=!offer.eligible||state.cash<offer.price;
+    const pair=$('pairGoal');pair.hidden=!contract.pairGoal;
+    if(contract.pairGoal){const counts=state.dockTotal.map((n,i)=>Math.min(n-state.shiftDock[i],contract.pairGoal));copy(pair,'Matching bonus +'+dollars(contract.pairBonus)+' · send '+contract.pairGoal+' to each dock before the waybill closes. North '+counts[0]+'/'+contract.pairGoal+' · River '+counts[1]+'/'+contract.pairGoal+'.');}
+    copy($('bonus'),'+'+dollars(contract.bonus));copy($('objective'),contract.copy);copy($('contractTitle'),contract.name);
+    $('meter').max=contract.quota;$('meter').value=Math.min(n,contract.quota);
+    copy($('progress'),Math.min(n,contract.quota)+'/'+contract.quota);
+    const dockGoal=$('dockGoal');dockGoal.hidden=!contract.dockMin;
+    if(contract.dockMin){const delivered=state.dockTotal.map((n,i)=>Math.min(n-state.shiftDock[i],contract.dockMin));copy(dockGoal,'North '+delivered[0]+'/'+contract.dockMin+' · River '+delivered[1]+'/'+contract.dockMin);}
+    copy($('reading'),info.title);copy($('tip'),info.tip);$('reading').closest('.dispatch').dataset.reading=info.id;
+    copy($('onlineRate'),'UP TO '+Math.round(S.lineRate(state)*60)+' / MIN');
+
+    for(const b of routeButtons){
+      b.setAttribute('aria-pressed',String(b.dataset.route===state.route));
+      b.dataset.suggested=String(info.id==='route'&&b.dataset.route==='split');
+    }
+    for(const {id,u,b,name,price} of changes){
+      const cost=S.cost(state,id),lv=state.upgrades[id];
+      copy(name,u.name+(lv?' '+['','Ⅰ','Ⅱ','Ⅲ'][lv]:''));copy(price,cost===null?'MAX':dollars(cost));
+      b.disabled=cost===null||state.cash<cost;
+      b.dataset.suggested=String(info.id===id&&cost!==null);
+    }
+    if(state.lastEvent){
+      flash(state.won&&state.lastEvent==='Last truck out'?'Shift complete! The depot is yours to keep running. '+dollars(state.lastEarned)+' bonus.':state.lastEvent+' complete. '+dollars(state.lastEarned)+' added.');
+      state.lastEvent='';
+    }else if(shownUntil&&Date.now()>shownUntil){$('notice').hidden=true;shownUntil=0;}
+  }
+  function changeRoute(route){
+    if(!S.setRoute(state,route))return;
+    flash('New parcels are going to '+labels[route]+'.');save();update();
+  }
+  for(const button of routeButtons)button.addEventListener('click',()=>changeRoute(button.dataset.route));
+  function camera(){
+    turn=!turn;visualTick=-1;$('camera').setAttribute('aria-pressed',String(turn));
+  }
+  $('camera').addEventListener('click',camera);
+  const restartButton=$('restart'),restartDialog=$('restartDialog');
+  document.addEventListener('keydown',e=>{
+    if(restartDialog.open||e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.target.matches?.('input,textarea,select,[contenteditable]'))return;
+    const map={1:'north',2:'split',3:'river'};
+    if(Object.hasOwn(map,e.key)){e.preventDefault();changeRoute(map[e.key]);}
+    else if(e.key.toLowerCase()==='v'){e.preventDefault();camera();}
+  });
+  $('expand').addEventListener('click',()=>{if(!S.expand(state))return; flash(S.lineName(state.district)+' is open. '+dollars(S.fare(state))+' per parcel.');save();update();});
+  restartButton.addEventListener('click',()=>restartDialog.showModal());
+  restartDialog.addEventListener('close',()=>restartButton.focus());
+  $('confirmRestart').addEventListener('click',()=>{
+    if(!restartDialog.open)return;
+    const now=Date.now();
+    state=S.fresh(now);last=performance.now();accum=0;saveAfter=0;runtime=0;visualTick=-1;
+    if(turn)camera();
+    save(now);restartDialog.close();flash('Back at the beginning of the night shift.');update();
+  });
+  document.addEventListener('visibilitychange',presence);
+  window.addEventListener('pagehide',pause);window.addEventListener('pageshow',presence);
+  returning(initial);update();
+  function frame(ms){
+    if(!pausedAt){
+      const dt=Math.min(.45,Math.max(0,(ms-last)/1000));
+      accum+=dt;runtime+=dt;saveAfter+=dt;
+      if(accum>=S.DT){
+        while(accum>=S.DT){S.step(state);accum-=S.DT;}
+        update();
+      }
+      if(saveAfter>=4){saveAfter=0;save();}
+      if(scene&&(reduced.matches?visualTick!==state.tick:ms-lastFrame>=28)){
+        scene.draw(state,reduced.matches?0:runtime,turn);lastFrame=ms;visualTick=state.tick;
+      }
+    }
+    last=ms;requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
