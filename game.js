@@ -65,7 +65,7 @@
     copy($('shiftNumber'),'WAYBILL '+String(state.won?state.cycles+4:state.shift+1).padStart(3,'0'));
     const offer=S.expansion(state);$('franchise').hidden=!state.won;
     copy($('offerTitle'),'Next line: '+offer.name);
-    copy($('offerNote'),(state.localOrders<2?'Finish '+(2-state.localOrders)+' more waybill'+(state.localOrders===1?'':'s')+'. ':'')+'New yard, fresh parts. Keep cash. Earn '+dollars(offer.nextFare)+' per parcel.');
+    copy($('offerNote'),(state.localOrders<2?'Finish '+(2-state.localOrders)+' more waybill'+(state.localOrders===1?'':'s')+'. ':'')+'Pay the lease; keep remaining cash, route and shipping record. Parts reset and a new waybill starts at '+dollars(offer.nextFare)+' per parcel.');
     copy($('expand'),'Open line · '+dollars(offer.price));$('expand').disabled=!offer.eligible||state.cash<offer.price;
     copy($('bonus'),'+'+dollars(contract.bonus));copy($('objective'),contract.copy);copy($('contractTitle'),contract.name);
     $('meter').max=contract.quota;$('meter').value=Math.min(n,contract.quota);
@@ -73,8 +73,7 @@
     const dockGoal=$('dockGoal');dockGoal.hidden=!contract.dockMin;
     if(contract.dockMin){const delivered=state.dockTotal.map((n,i)=>Math.min(n-state.shiftDock[i],contract.dockMin));copy(dockGoal,'North '+delivered[0]+'/'+contract.dockMin+' · River '+delivered[1]+'/'+contract.dockMin);}
     copy($('reading'),info.title);copy($('tip'),info.tip);$('reading').closest('.dispatch').dataset.reading=info.id;
-    const r=S.lanes(state),ship=S.shipping(state),capacity=state.route==='split'?ship[0]+ship[1]:state.route==='north'?ship[0]:ship[1];
-    copy($('onlineRate'),'UP TO '+Math.round(Math.min(r.demand,r.belt,capacity)*60)+' / MIN');
+    copy($('onlineRate'),'UP TO '+Math.round(S.lineRate(state)*60)+' / MIN');
 
     for(const b of routeButtons){
       b.setAttribute('aria-pressed',String(b.dataset.route===state.route));

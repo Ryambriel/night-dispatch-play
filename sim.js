@@ -133,16 +133,30 @@
     s.last=now;
     return {state:s,gain:s.cash-before.cash,delivered:s.total-before.total,elapsed:elapsed>=15?elapsed:0,limited:now-(raw?.last??now)>OFFLINE_CAP*1000};
   }
-  function diagnose(s){
-    const r=lanes(s), active=s.route==='split'?[0,1]:s.route==='north'?[0]:[1], capacity=active.reduce((n,i)=>n+Math.min(r.load[i],r.ship[i]),0);
-    if(s.route!=='split'&&(s.q[active[0]]>=5||s.inbound>=4)&&r.demand>capacity+.08)return {id:'route',title:'One dock is doing all the work.',tip:'Split the load to send new parcels to both trucks.'};
-    if(r.belt<Math.min(r.demand,capacity)-.06)return {id:'rollers',title:'Parcels are waiting at intake.',tip:'New rollers speed up the belts.'};
-    if(capacity<Math.min(r.demand,r.belt)-.09){
-      const loading=active.some(i=>r.load[i]<r.ship[i]-.04);
-      return loading?{id:'crew',title:'The docks are backing up.',tip:'Hire more dock crew to load parcels faster.'}:{id:'trucks',title:'Truck space is limiting dispatch.',tip:'Bigger trucks can carry more parcels each minute.'};
-    }
-    return {id:'steady',title:'The line is flowing.',tip:'The depot earns automatically while you watch or step away.'};
+  // The timetable ceiling, not a forecast: queues can briefly drain faster.
+  function lineRate(s){
+    const r=lanes(s),cap=shipping(s),dock=s.route==='split'?cap[0]+cap[1]:cap[s.route==='north'?0:1];
+    return Math.min(r.demand,r.belt,dock);
   }
-  const API={DT,VERSION,OFFLINE_CAP,MAX_QUEUE,MAX_INBOUND,SHIFTS,UPGRADES,lineName,contract,expansion,expand,fare,fresh,restore,lanes,shipping,setRoute,cost,buy,step,advance,resume,diagnose};
+  function diagnose(s){
+    const rate=lineRate(s),c=contract(s);
+    const split=s.route!=='split'&&lineRate({...s,route:'split'})>rate+.001;
+    const other=s.route==='north'?1:0;
+    const needsDock=s.route!=='split'&&((c.useBoth&&!s.dockTotal[other])||
+       (c.dockMin&&s.dockTotal[other]-s.shiftDock[other]<c.dockMin));
+    if(split||needsDock)return {id:'route',title:needsDock?(other?'River':'North')+' still owes this waybill a delivery.':'One dock is limiting dispatch.',tip:'Split load sends new parcels to both docks. Parcels already queued stay put.'};
+    let best=null;
+    for(const id of Object.keys(UPGRADES)){
+      const price=cost(s,id);if(price===null)continue;
+      const next=lineRate({...s,upgrades:{...s.upgrades,[id]:s.upgrades[id]+1}}),gain=next-rate;
+      if(gain>.001&&(!best||gain/price>best.value))best={id,price,next,value:gain/price};
+    }
+    if(best){
+      const {id,price,next}=best,titles={crew:'Crew can’t load fast enough.',rollers:'The intake belt is the slow part.',trucks:'Truck space is holding up dispatch.'};
+      return {id,title:titles[id],tip:UPGRADES[id].name+' ($'+price.toLocaleString('en-CA')+'): up to '+Math.round(rate*60)+' → '+Math.round(next*60)+' parcels/min.'};
+    }
+    return {id:'steady',title:rate+.001>=lanes(s).demand?'Both ends are keeping pace.':'This setup is at capacity.',tip:'Keep your cash. No single part will raise this waybill’s dispatch rate.'};
+  }
+  const API={DT,VERSION,OFFLINE_CAP,MAX_QUEUE,MAX_INBOUND,SHIFTS,UPGRADES,lineName,contract,expansion,expand,fare,fresh,restore,lanes,shipping,lineRate,setRoute,cost,buy,step,advance,resume,diagnose};
   if(typeof module==='object'&&module.exports)module.exports=API;else root.DepotSim=API;
 })(globalThis);
