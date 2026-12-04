@@ -3,7 +3,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./night-dispatch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./night-dispatch-icon-192.png">
 <link rel="manifest" href="./app.webmanifest">
-<meta name="description" content="Keep a tiny rainy freight depot moving. Work the switch, hire hands and open new freight lines."><link rel="stylesheet" href="./style.css?v=yard-4"><script defer src="./sim.js?v=yard-4"></script><script defer src="./scene.js?v=yard-4"></script><script defer src="./game.js?v=yard-4"></script></head><body>
+<meta name="description" content="Keep a tiny rainy freight depot moving. Work the switch, hire hands and open new freight lines."><link rel="stylesheet" href="./style-foundry-1.css"><script defer src="./sim-foundry-1.js"></script><script defer src="./scene-foundry-1.js"></script><script defer src="./game-foundry-1.js"></script></head><body>
 <main class="yard">
 <div class="world">
 <header><div class="wordmark"><span>CANAL PARCEL COMPANY</span><h1>Night Dispatch</h1></div><button id="camera" class="enamel" aria-pressed="false">↻ View</button></header>
@@ -15,7 +15,7 @@
 </div>
 <aside class="counter"><div class="till"><div><span>DEPOT TILL</span><strong id="cash">$0</strong></div><div><span>PER PARCEL</span><b id="fare">$2</b></div></div>
 <section class="rack"><header><h2>Parts counter</h2><span>01—03</span></header><div id="upgradeList"></div></section>
-<section class="ticket"><div class="ticket-head"><span id="shiftNumber">WAYBILL 01</span><b id="bonus">+$14</b></div><h2 id="contractTitle">Open the depot</h2><p id="objective"></p><div class="gauge"><progress id="meter" aria-label="Waybill progress" max="14" value="0"></progress><b id="progress">0/14</b></div><p id="dockGoal" hidden></p>
+<section class="ticket"><div class="ticket-head"><span id="shiftNumber">WAYBILL 01</span><b id="bonus">+$14</b></div><h2 id="contractTitle">Open the depot</h2><p id="objective"></p><div class="gauge"><progress id="meter" aria-label="Waybill progress" max="14" value="0"></progress><b id="progress">0/14</b></div><p id="dockGoal" hidden></p><p id="pairGoal" hidden></p>
 <div id="franchise" hidden><b id="offerTitle"></b><p id="offerNote"></p><button id="expand">Open line</button></div></section>
 
 <details class="notes"><summary>Night ledger</summary><p><b id="total">0</b> parcels sent · <b id="incoming">3</b> waiting at intake.</p><p>Switch to Split load to serve both bays. Buy parts to clear bottlenecks. After the first three waybills, shipping pays for new freight lines. Your till and shipping record carry over.</p><p>Saved on this device. Away earnings: 30 minutes maximum. Keys: 1 / 2 / 3 to route, V to turn the model.</p></details>
