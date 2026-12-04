@@ -1,0 +1,158 @@
+'use strict';
+(function(){
+  const S=globalThis.DepotSim,$=id=>document.getElementById(id),KEY='night-dispatch-v1';
+  const dollars=n=>'$'+(n<1e7?Math.floor(n).toLocaleString():Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:2}).format(n)),qty=n=>Math.floor(n).toLocaleString();
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const routeButtons=[...document.querySelectorAll('[data-route]')];
+  const labels={'north':'North dock','split':'both docks','river':'River dock'};
+  function load(){
+    try{return JSON.parse(localStorage.getItem(KEY));}catch{return null;}
+  }
+  const saved=load(),initial=S.resume(saved,Date.now());let state=initial.state,last=performance.now(),accum=0,saveAfter=0,
+    pausedAt=0,shownUntil=0,runtime=0,lastFrame=-1000,visualTick=-1,turn=false,scene=null;
+  function save(now=Date.now()){
+    state.last=now;try{localStorage.setItem(KEY,JSON.stringify(state));}catch{/* storage disabled */}
+  }
+  try{
+    scene=globalThis.DepotView.make($('depot'));
+    $('viewport').dataset.renderer=scene.type;
+    scene.canvas.addEventListener('webglcontextlost',()=>{
+      $('renderWarning').hidden=false;scene=null;
+    });
+  }catch(e){$('renderWarning').hidden=false;}
+  const copy=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
+  const changes=[];let reliefSeen=S.hasRelief(S.restore(saved,state.last));
+  for(const [id,u] of Object.entries(S.PARTS)){
+    const b=document.createElement('button');
+    b.type='button';b.className='upgrade';b.dataset.upgrade=id;
+    const details=document.createElement('span'),name=document.createElement('b'),d=document.createElement('small'),price=document.createElement('span');
+    const badge=document.createElement('span');badge.className='badge';badge.setAttribute('aria-hidden','true');
+    const paths={crew:'M3 13h18M5 12c0-5 3-8 7-8s7 3 7 8M10 5v5m4-5v5M6 17h12',rollers:'M3 17l14-10 4 4L7 21zM6 16l3 3m1-6 3 3m1-6 3 3',trucks:'M3 6h11v10H3zm11 4h4l3 4v2h-7m-6 2a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0'};
+    paths.motor='M13 3L5 13h6l-1 8 9-11h-6l1-7z';paths.radio='M6 7h12v14H6zm3 0V3m3 8h3m-3 3h3m-5 3h5';
+    badge.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="'+paths[id]+'"/></svg>';
+    price.className='upgrade-price';details.append(name,d);b.append(badge,details,price);$('upgradeList').append(b);
+    copy(d,u.description);b.title=u.description;
+    b.addEventListener('click',()=>{
+      if(!S.buy(state,id))return;
+      flash(u.name+' upgraded to level '+S.partLevel(state,id)+'.');save();update();
+    });
+    changes.push({id,u,b,name,price});
+  }
+  function presence(){
+    if(document.visibilityState==='hidden')pause();
+    else if(pausedAt){
+      const now=Date.now(),res=S.resume(state,now);
+      state=res.state;pausedAt=0;last=performance.now();accum=0;
+      returning(res);update();
+    }
+  }
+  function pause(){
+    if(!pausedAt){pausedAt=Date.now();save(pausedAt);}
+  }
+  function flash(s,ms=5500){
+    copy($('notice'),s);$('notice').hidden=false;shownUntil=Date.now()+ms;
+  }
+  function returning(res){
+    if(!res.elapsed||!res.delivered)return;
+    const lines=[qty(res.delivered)+' parcels shipped while you were away · '+dollars(res.gain)+(res.limited?' (30 min cap)':'')];
+    if(res.waybills)lines.push(qty(res.waybills)+' waybill'+(res.waybills===1?'':'s')+' complete');
+    if(res.newForeman)lines.push('Foreman unlocked');
+    if(S.hasRelief(state)&&!reliefSeen)lines.push('Relief truck arrived');
+    reliefSeen=S.hasRelief(state);
+    // Any waybill event from the catch-up is already included in this receipt.
+    state.lastEvent='';
+    flash(lines.join(' · '),9000);
+  }
+  function update(){
+    const info=S.diagnose(state),contract=S.contract(state),n=state.total-state.shiftStart;
+    const foreman=S.hasForeman(state),auto=state.route==='foreman',priority=S.priorityDock(state);
+    $('foreman').hidden=!foreman;
+    $('foremanStatus').hidden=!foreman;
+    copy($('foremanStatus'),auto?(priority===null?'Foreman: splitting the load.':'Foreman: adding freight to '+(priority===0?'North':'River')+'.'):'Foreman available. Sends extra freight to the dock that needs it, then splits again.');
+    copy($('cash'),dollars(state.cash));copy($('total'),qty(state.total));copy($('incoming'),String(state.inbound));
+    copy($('northCount'),String(state.q[0]));copy($('riverCount'),String(state.q[1]));
+    copy($('district'),'LINE '+String(state.district+1).padStart(2,'0')+'  /  '+S.lineName(state.district));
+    copy($('fare'),dollars(S.fare(state)));
+    const relief=S.hasRelief(state);
+    $('reliefCard').hidden=!state.won;
+    copy($('reliefTitle'),relief?'Relief truck running':'Third truck · Cinder Vale');
+    copy($('reliefNote'),relief?qty(state.reliefLoad)+(state.reliefLoad===1?' parcel':' parcels')+' carried by the relief truck':state.district===0?'Open Cinder Vale, then finish 2 waybills there.':'Finish 2 Cinder Vale waybills · '+Math.min(2,state.localOrders)+'/2');
+    if(!reliefSeen&&relief){flash('Relief truck arrived. It shares the dock queues and stays on every line.');state.lastEvent='';}
+    reliefSeen=relief;
+    copy($('shiftNumber'),'WAYBILL '+String(state.won?state.cycles+4:state.shift+1).padStart(3,'0'));
+    const offer=S.expansion(state);$('franchise').hidden=!state.won;
+    copy($('offerTitle'),'Next line: '+offer.name);
+    copy($('offerNote'),(state.localOrders<2?'Finish '+(2-state.localOrders)+' more waybill'+(state.localOrders===1?'':'s')+'. ':'')+'Pay the lease; keep remaining cash, route and shipping record. Dock parts reset and a new waybill starts at '+dollars(offer.nextFare)+' per parcel.'+(relief?' Fleet parts stay.':'')+(state.district===0?' First job: matched loads for the foundry.':''));
+    copy($('expand'),'Open line · '+dollars(offer.price));$('expand').disabled=!offer.eligible||state.cash<offer.price;
+    const pair=$('pairGoal');pair.hidden=!contract.pairGoal;
+    if(contract.pairGoal){const counts=state.dockTotal.map((n,i)=>Math.min(n-state.shiftDock[i],contract.pairGoal));copy(pair,'Matching bonus +'+dollars(contract.pairBonus)+' · send '+contract.pairGoal+' to each dock before the waybill closes. North '+counts[0]+'/'+contract.pairGoal+' · River '+counts[1]+'/'+contract.pairGoal+'.');}
+    copy($('bonus'),'+'+dollars(contract.bonus));copy($('objective'),contract.copy);copy($('contractTitle'),contract.name);
+    $('meter').max=contract.quota;$('meter').value=Math.min(n,contract.quota);
+    copy($('progress'),Math.min(n,contract.quota)+'/'+contract.quota);
+    const dockGoal=$('dockGoal'), dock=S.dockProgress(state,contract);dockGoal.hidden=!dock;
+    if(dock){const {goal,delivered}=dock;copy(dockGoal,'North '+delivered[0]+'/'+goal+' · River '+delivered[1]+'/'+goal);}
+    copy($('reading'),info.title);copy($('tip'),info.tip);$('reading').closest('.dispatch').dataset.reading=info.id;
+    copy($('onlineRate'),'UP TO '+Math.round(S.lineRate(state)*60)+' / MIN');
+
+    for(const b of routeButtons){
+      b.setAttribute('aria-pressed',String(b.dataset.route===state.route));
+      b.dataset.suggested=String(info.id==='route'&&b.dataset.route==='split');
+    }
+    for(const {id,u,b,name,price} of changes){
+      const cost=S.cost(state,id),lv=S.partLevel(state,id),locked=S.partLocked(state,id);
+      b.hidden=Boolean(S.FLEET[id]&&!relief);
+      copy(name,u.name+(lv?' '+['','Ⅰ','Ⅱ','Ⅲ'][lv]:''));copy(price,locked|| (cost===null?'MAX':dollars(cost)));
+      b.disabled=cost===null||state.cash<cost;
+      b.dataset.suggested=String(info.id===id&&cost!==null);
+    }
+    if(state.lastEvent){
+      flash(state.won&&state.lastEvent==='Last truck out'?'Shift complete! Foreman unlocked at the switch. '+dollars(state.lastEarned)+' bonus.':state.lastEvent+' complete. '+dollars(state.lastEarned)+' added.');
+      state.lastEvent='';
+    }else if(shownUntil&&Date.now()>shownUntil){$('notice').hidden=true;shownUntil=0;}
+  }
+  function changeRoute(route){
+    if(!S.setRoute(state,route))return;
+    flash(route==='foreman'?'Foreman is on the switch. Choose another route to take over.':'New parcels are going to '+labels[route]+'.');save();update();
+  }
+  for(const button of routeButtons)button.addEventListener('click',()=>changeRoute(button.dataset.route));
+  function camera(){
+    turn=!turn;visualTick=-1;$('camera').setAttribute('aria-pressed',String(turn));
+  }
+  $('camera').addEventListener('click',camera);
+  const restartButton=$('restart'),restartDialog=$('restartDialog');
+  document.addEventListener('keydown',e=>{
+    if(restartDialog.open||e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.target.matches?.('input,textarea,select,[contenteditable]'))return;
+    const map={1:'north',2:'split',3:'river',4:'foreman'};
+    if(Object.hasOwn(map,e.key)){e.preventDefault();changeRoute(map[e.key]);}
+    else if(e.key.toLowerCase()==='v'){e.preventDefault();camera();}
+  });
+  $('expand').addEventListener('click',()=>{if(!S.expand(state))return; flash(S.lineName(state.district)+' is open. '+dollars(S.fare(state))+' per parcel.');save();update();});
+  restartButton.addEventListener('click',()=>restartDialog.showModal());
+  restartDialog.addEventListener('close',()=>restartButton.focus());
+  $('confirmRestart').addEventListener('click',()=>{
+    if(!restartDialog.open)return;
+    const now=Date.now();
+    state=S.fresh(now);last=performance.now();accum=0;saveAfter=0;runtime=0;visualTick=-1;
+    if(turn)camera();
+    save(now);restartDialog.close();flash('Back at the beginning of the night shift.');update();
+  });
+  document.addEventListener('visibilitychange',presence);
+  window.addEventListener('pagehide',pause);window.addEventListener('pageshow',presence);
+  returning(initial);update();
+  function frame(ms){
+    if(!pausedAt){
+      const dt=Math.min(.45,Math.max(0,(ms-last)/1000));
+      accum+=dt;runtime+=dt;saveAfter+=dt;
+      if(accum>=S.DT){
+        while(accum>=S.DT){S.step(state);accum-=S.DT;}
+        update();
+      }
+      if(saveAfter>=4){saveAfter=0;save();}
+      if(scene&&(reduced.matches?visualTick!==state.tick:ms-lastFrame>=28)){
+        scene.draw(state,reduced.matches?0:runtime,turn);lastFrame=ms;visualTick=state.tick;
+      }
+    }
+    last=ms;requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
