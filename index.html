@@ -1,29 +1,75 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#202329"><title>Night Dispatch · Canal Parcel Company</title>
-<meta name="apple-mobile-web-app-title" content="Night Dispatch">
-<link rel="apple-touch-icon" sizes="180x180" href="./night-dispatch-icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./night-dispatch-icon-192.png">
-<link rel="manifest" href="./app.webmanifest">
-<meta name="description" content="Keep a tiny rainy freight depot moving. Work the switch, hire hands and open new freight lines."><link rel="stylesheet" href="./style-fleet-board-1.css"><script defer src="./sim-fleet-board-1.js"></script><script defer src="./scene-loading-rail-1.js"></script><script defer src="./game-fleet-board-1.js"></script></head><body>
-<main class="yard">
-<div class="world">
-<header><div class="wordmark"><span>CANAL PARCEL COMPANY</span><h1>Night Dispatch</h1></div><button id="camera" class="enamel" aria-pressed="false">↻ View</button></header>
-<p class="district" id="district"></p>
-<div id="viewport"><canvas id="depot" width="960" height="520" aria-label="A miniature warehouse with two conveyor belts. Trucks and workers move parcels."></canvas></div>
-<p id="renderWarning" hidden>Depot view unavailable. Your line is still running.</p>
-<section class="switchyard" aria-label="Mechanical route switch"><div class="switchname"><span>TRACK SWITCH</span><b id="onlineRate"></b></div><div class="switches"><button data-route="north" aria-pressed="true" aria-label="North dock"><i></i>North <small id="northCount">8</small></button><button data-route="split" aria-pressed="false"><i></i>Split load</button><button data-route="river" aria-pressed="false" aria-label="River dock"><i></i>River <small id="riverCount">0</small></button><button id="foreman" data-route="foreman" aria-pressed="false" aria-label="Night Foreman" aria-describedby="foremanStatus" hidden>Foreman</button></div></section><p id="foremanStatus" class="foreman-status" hidden></p>
-<div class="dispatch"><b id="reading">One dock is doing all the work.</b><p id="tip"></p></div>
-<section class="fleet-board" aria-labelledby="fleetLabel"><h2 id="fleetLabel">TRUCK 03</h2><p id="fleetNext"></p><a id="fleetLease" href="#franchise" hidden>View lease</a></section>
-</div>
-<aside class="counter"><div class="till"><div><span>DEPOT TILL</span><strong id="cash">$0</strong></div><div><span>PER PARCEL</span><b id="fare">$2</b></div></div>
-<section class="rack"><header><h2>Parts counter</h2><span>STOCK LIST</span></header><div id="upgradeList"></div></section>
-<section class="ticket"><div class="ticket-head"><span id="shiftNumber">WAYBILL 01</span><b id="bonus">+$14</b></div><h2 id="contractTitle">Open the depot</h2><p id="objective"></p><div class="gauge"><progress id="meter" aria-label="Waybill progress" max="14" value="0"></progress><b id="progress">0/14</b></div><p id="dockGoal" hidden></p><p id="pairGoal" hidden></p>
-<div id="franchise" tabindex="-1" hidden><b id="offerTitle"></b><p id="offerNote"></p><button id="expand">Open line</button></div></section>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#202329">
+  <title>Night Dispatch · Canal Parcel Company</title>
+  <meta name="apple-mobile-web-app-title" content="Night Dispatch">
+  <link rel="apple-touch-icon" sizes="180x180" href="./night-dispatch-icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./night-dispatch-icon-192.png">
+  <link rel="manifest" href="./app.webmanifest">
+  <meta name="description" content="Keep a tiny rainy freight depot moving. Work the switch, hire hands and open new freight lines.">
+  <link rel="stylesheet" href="./style-night-mail-yard-1.css"><script defer src="./sim-night-mail-yard-1.js"></script><script defer src="./scene-night-mail-yard-1.js"></script><script defer src="./game-night-mail-yard-1.js"></script>
+</head>
+<body>
+  <a class="skip" href="#track-switch">Jump to the track switch</a>
+  <main class="yard">
+    <div class="world">
+      <h1 class="visually-hidden">Night Dispatch</h1>
+      <section class="apron" aria-label="Freight yard">
+        <div id="viewport">
+          <canvas id="depot" width="960" height="520" aria-label="A miniature freight yard with two working docks. Trucks and workers move parcels."></canvas>
+        </div>
+        <div class="yard-plate">
+          <svg class="company-mark" viewBox="0 0 33 23" fill="none" aria-hidden="true"><path d="M2 14.5h10M5 18h7M1 11h11" stroke="currentColor" stroke-width="2"/><path d="m13 7.7 8.4-4.3 8.5 4.3v8.8l-8.5 4.3-8.4-4.3Zm0 0 8.4 4.5 8.5-4.5m-8.5 4.5v8.6m-4.1-15.3 8.5 4.4v3.2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <div><span class="company-name">Canal Parcel Co.</span><p class="district" id="district">Line 01</p></div>
+        </div>
+        <button id="camera" class="view-control" type="button" aria-label="Turn the yard view" aria-pressed="false" title="Turn the yard view (V)">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10c1-3.1 4.4-5.3 8.6-5.3 4.9 0 8.8 3.1 8.8 7s-3.9 7-8.8 7c-3 0-5.6-1-7.2-2.6"/><path d="M2.8 5.8 3 10.9l5-.2"/><path d="m9.5 11.7 2.7-1.4 2.7 1.4-2.7 1.5z"/></svg><span>Turn view</span>
+        </button>
+        <p id="renderWarning" hidden>Depot view unavailable. Your line is still running.</p>
+      </section>
 
-<details class="notes"><summary>Night ledger</summary><p><b id="total">0</b> parcels sent · <b id="incoming">3</b> waiting at intake.</p><p>Switch to Split load to serve both bays. Buy parts to clear bottlenecks. After the first three waybills, shipping pays for new freight lines. Your till and shipping record carry over.</p><p>Saved on this device. Away earnings: 30 minutes maximum. Keys: 1 / 2 / 3 to route, 4 for the Foreman, V to turn the model.</p></details>
-<details class="notes settings"><summary>Settings</summary><button id="restart" type="button" aria-haspopup="dialog">Full restart</button></details>
-</aside><p id="notice" role="status" aria-live="polite" hidden></p>
-<dialog id="restartDialog" aria-labelledby="restartTitle" aria-describedby="restartDescription">
-  <p class="restart-label">DEPOT SETTINGS</p><h2 id="restartTitle">Are you sure?</h2>
-  <p id="restartDescription">Restart from the first waybill? This permanently erases your cash, shipping record, orders, unlocked lines and upgrades on this device.</p>
-  <form method="dialog" class="restart-actions"><button type="submit" autofocus>Cancel</button><button id="confirmRestart" type="button">Restart depot</button></form>
-</dialog></main></body></html>
+      <section class="switchyard" id="track-switch" aria-label="Mechanical route switch" tabindex="-1">
+        <div class="switchname"><span>Track switch</span><b id="onlineRate"></b></div>
+        <div class="switches">
+          <button type="button" data-route="north" aria-pressed="true" aria-label="North dock"><i aria-hidden="true"></i>North <small id="northCount">8</small></button>
+          <button type="button" data-route="split" aria-pressed="false"><i aria-hidden="true"></i>Split load</button>
+          <button type="button" data-route="river" aria-pressed="false" aria-label="River dock"><i aria-hidden="true"></i>River <small id="riverCount">0</small></button>
+          <button type="button" id="foreman" data-route="foreman" aria-pressed="false" aria-label="Night Foreman" aria-describedby="foremanStatus" hidden><i aria-hidden="true"></i>Foreman</button>
+        </div>
+      </section>
+      <p id="foremanStatus" class="foreman-status" hidden></p>
+      <div class="shift-notes">
+        <div class="dispatch"><b id="reading">One dock is doing all the work.</b><p id="tip"></p></div>
+        <section class="fleet-board" aria-labelledby="fleetLabel"><h2 id="fleetLabel">Truck 03</h2><p id="fleetNext"></p><a id="fleetLease" href="#franchise" hidden>View lease</a></section>
+      </div>
+    </div>
+
+    <aside class="counter" aria-label="Dispatch desk">
+      <div class="till"><div><span>Depot till</span><strong id="cash">$0</strong></div><div><span>Per parcel</span><b id="fare">$2</b></div></div>
+      <section class="rack" aria-labelledby="partsTitle">
+        <header><h2 id="partsTitle">Parts counter</h2></header>
+        <div id="upgradeList"></div>
+        <div id="growthShop" hidden></div>
+      </section>
+      <section class="ticket" aria-labelledby="contractTitle">
+        <div class="ticket-head"><span id="shiftNumber">WAYBILL 01</span><b id="bonus">+$14</b></div>
+        <h2 id="contractTitle">Open the depot</h2><p id="objective"></p>
+        <div class="gauge"><progress id="meter" aria-label="Waybill progress" max="14" value="0"></progress><b id="progress">0/14</b></div>
+        <p id="dockGoal" hidden></p><p id="pairGoal" hidden></p>
+        <div id="franchise" tabindex="-1" hidden><b id="offerTitle"></b><p id="offerNote"></p><button type="button" id="expand">Open line</button></div>
+      </section>
+      <div class="desk-drawers">
+        <details class="notes"><summary>Night ledger</summary><p><b id="total">0</b> parcels sent · <b id="incoming">3</b> waiting at intake.</p><p>Split load feeds both docks. Buy parts when one part of the yard can't keep up. Finish the first three waybills to start leasing new freight lines.</p><p>Saved on this device. Your yard earns for up to 30 minutes while you're away.</p><p>Keys: 1, 2, 3 switch routes; 4 calls the Foreman when unlocked. V turns the view.</p></details>
+        <details class="notes settings"><summary>Settings</summary><button id="restart" type="button" aria-haspopup="dialog">Full restart</button></details>
+      </div>
+    </aside>
+    <p id="notice" role="status" aria-live="polite" hidden></p>
+    <dialog id="restartDialog" aria-labelledby="restartTitle" aria-describedby="restartDescription">
+      <p class="restart-label">Depot settings</p><h2 id="restartTitle">Are you sure?</h2>
+      <p id="restartDescription">Restart from the first waybill? This permanently erases your cash, shipping record, orders, unlocked lines, Night Mail and upgrades on this device.</p>
+      <form method="dialog" class="restart-actions"><button type="submit" autofocus>Cancel</button><button id="confirmRestart" type="button">Restart depot</button></form>
+    </dialog>
+  </main>
+</body>
+</html>
