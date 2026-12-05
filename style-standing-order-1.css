@@ -1,0 +1,144 @@
+/* Loading Shed is a presentation-only study. All of the original depot controls still work. */
+:root{color-scheme:dark;--outside:#101c20;--sill:#17262c;--desk:#202a2d;--rule:#455557;--ink:#edf0e6;--muted:#b7c4bc;--brass:#ffcf80;--paper:#d8ccab;--type:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:var(--outside);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+button,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default}
+a{color:var(--brass);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--brass);outline-offset:-3px}
+.visually-hidden,.skip:not(:focus){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:fixed;z-index:8;top:10px;left:10px;background:#06171d;color:#fff;padding:10px}
+.yard{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,25vw,356px);align-items:start;margin:auto;max-width:1920px;min-height:100svh}
+.world,.counter{min-width:0}
+.apron{position:relative;background:#101c20}
+#viewport{width:100%;overflow:hidden}
+#depot{display:block;width:100%;height:clamp(430px,calc(100svh - 160px),830px)}
+#renderWarning{position:absolute;bottom:0;left:0;margin:0;padding:8px 12px;background:var(--paper);color:#243033}
+.sill{display:flex;justify-content:space-between;align-items:center;padding:0 18px;gap:8px;background:var(--sill);border-block:1px solid var(--rule);min-height:44px}
+.sill-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;min-width:0}
+.sill strong{font:700 12px/1.25 var(--type);letter-spacing:.08em;text-transform:uppercase;color:var(--brass);white-space:nowrap}
+#district{margin:0;color:var(--muted);font:11px/1.35 var(--type)}
+.view-control{border:0;border-left:1px solid var(--rule);background:transparent;color:var(--ink);padding:0 0 0 12px;min-height:44px;white-space:nowrap;font:600 12px var(--type)}
+.view-control[aria-pressed=true]{color:var(--brass)}
+.switchyard{display:flex;align-items:center;gap:12px;padding:8px 18px;background:#1b2b30;border-bottom:1px solid var(--rule)}
+.switchname{display:grid;gap:1px;flex:0 0 auto;font:700 11px/1.25 var(--type);text-transform:uppercase}
+.switchname b{font-weight:400;color:var(--muted)}
+.switches{display:flex;min-width:0;flex:1;gap:4px}
+.switches button{flex:1 1 0;min-height:44px;min-width:0;padding:4px 6px;border:1px solid #526365;background:#223338;font:600 13px/1.1 var(--type)}
+.switches button[aria-pressed=true]{color:#202719;background:#e9c781;border-color:#e9c781}
+.switches i{display:none}
+.switches small{display:inline-block;font:700 10px/1 var(--type)}
+.foreman-status{margin:0;padding:4px 18px;font:12px/1.3 var(--type);color:var(--muted);background:var(--sill)}
+.shift-notes{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;padding:9px 18px;border-bottom:1px solid var(--rule)}
+.dispatch{font-size:13px;line-height:1.25}
+.dispatch b{color:#f1e4ba}
+.dispatch p{display:inline;margin:0 0 0 .25em;color:var(--muted)}
+.fleet-board{font:12px/1.3 system-ui,sans-serif;color:var(--muted);border-left:1px solid var(--rule);padding:0 0 0 10px}
+.fleet-board h2,.fleet-board p{display:inline;margin:0}
+.fleet-board h2{font:700 11px var(--type);color:var(--brass);text-transform:uppercase}
+.fleet-board p{margin-left:5px}
+.fleet-board a{display:inline-flex;min-height:44px;align-items:center;margin-left:.4em}
+.counter{border-left:1px solid #4b5b5d;background:var(--desk);min-height:100svh;padding:14px 16px 22px}
+.till{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.till > div{display:grid;gap:1px}
+.till > div:last-child{text-align:right}
+.till span,.ticket-head,.restart-label{font:700 10px/1.2 var(--type);letter-spacing:.085em;text-transform:uppercase;color:var(--muted)}
+.till strong,.till b{font:700 24px/1.1 var(--type);color:var(--brass);font-variant-numeric:tabular-nums}
+.till b{font-size:19px}
+.rack header h2,.mail-shop-head h2{margin:10px 0 5px;font:600 15px/1.25 system-ui,sans-serif}
+#upgradeList{display:grid;gap:0;border-bottom:1px solid var(--rule)}
+.upgrade,.mail-offer{border:0;border-top:1px solid var(--rule);background:transparent;width:100%;min-height:50px;text-align:left;display:flex;gap:7px;align-items:center;padding:7px 4px}
+.upgrade b,.mail-offer-name{display:block;font:700 14px/1.15 system-ui,sans-serif}
+.upgrade small,.mail-offer-detail{display:block;margin-top:3px;font:400 11px/1.2 system-ui,sans-serif;color:var(--muted)}
+.upgrade .badge{height:21px;flex:0 0 21px;color:#bed0c0}.badge svg{width:19px;height:19px}
+.upgrade-price,.mail-offer-price{font:700 13px var(--type);color:var(--brass);margin-left:auto;flex:none}
+.upgrade:disabled .upgrade-price,.mail-offer:disabled .mail-offer-price{color:var(--muted)}
+.upgrade:enabled:hover,.mail-offer:enabled:hover{background:#2a3b40}
+.upgrade[data-suggested=true]:enabled{border-left:2px solid var(--brass);padding-left:6px}
+.mail-shop{border-left:2px solid #9cac94;padding-left:8px;margin:12px 0}
+.mail-shop p{margin:2px 0;font-size:12px;color:var(--muted)}
+.mail-shop .mail-shop-status{color:var(--ink);font-size:13px}
+.mail-contract{padding-top:3px}
+.mail-offer{min-height:44px}
+.mail-shop[data-bottleneck=stops] [data-service=stops],.mail-shop[data-bottleneck=vans] [data-service=vans]{color:var(--brass)}
+.ticket{position:relative;border-top:4px solid #a26e48;background:var(--paper);color:#171f20;margin-top:14px;padding:10px 12px 12px}
+.ticket-head{color:#493d32;display:flex;justify-content:space-between;border-bottom:1px dashed #7d6a55;padding-bottom:6px}
+.ticket h2{margin:6px 0 2px;font:700 19px/1.15 Georgia,serif}
+.ticket p{font-size:13px;margin:3px 0}
+.gauge{display:flex;align-items:center;gap:6px;font:700 11px var(--type)}
+.gauge progress{width:100%;flex:1;min-width:0;height:8px;accent-color:#365a50}
+#franchise{padding-top:8px;margin-top:8px;border-top:1px dashed #786955}
+#expand,#restartDialog button{min-height:44px;border:1px solid #526365;background:#273a3d;color:var(--ink);padding:5px 10px;font:600 12px var(--type)}
+#expand:disabled{background:#bfb298;color:#453f32}
+.desk-drawers{margin-top:10px;border-top:1px solid var(--rule)}
+.notes{border-bottom:1px solid var(--rule);font-size:12px;color:var(--muted)}
+.notes summary{min-height:44px;align-content:center;color:var(--ink);font:600 12px var(--type)}
+.notes p{margin:1px 0 8px}
+#restart{padding:5px 10px;min-height:44px;border:1px solid var(--rule);background:transparent;margin-bottom:8px}
+#notice{z-index:4;position:fixed;pointer-events:none;top:max(8px,env(safe-area-inset-top));left:8px;margin:0;max-width:min(calc(100vw - 16px),30rem);padding:8px 10px;background:var(--paper);color:#1b2420;border-left:3px solid #a16e46;font:600 13px/1.35 system-ui,sans-serif}
+#restartDialog{width:min(26rem,calc(100% - 24px));max-height:calc(100% - 24px);border:1px solid var(--rule);padding:14px;background:var(--desk);color:var(--ink)}
+#restartDialog::backdrop{background:#071318d9}
+#restartDialog h2{margin:8px 0;font:700 24px Georgia,serif}
+.restart-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:780px){
+  .yard{display:block}
+  #depot{height:clamp(305px,54svh,520px)}
+  .sill{padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+  .sill-line{column-gap:8px}
+  .switchyard{padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));gap:6px}
+  .switchname{font-size:9px;max-width:58px}
+  .switches{gap:3px}
+  .switches button{font-size:11px;padding-inline:3px}
+  .shift-notes{grid-template-columns:1fr;gap:4px;padding:7px 10px}
+  .fleet-board{border-left:0;border-top:1px solid var(--rule);padding:4px 0 0}
+  .foreman-status{padding-inline:9px}
+  .counter{border-left:0;min-height:0;padding:10px max(10px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  .till{padding-bottom:5px}
+  .till > div{display:flex;align-items:baseline;gap:5px}
+  .till strong{font-size:18px}.till b{font-size:15px}
+  #upgradeList{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .upgrade{align-items:start;display:grid;grid-template-columns:minmax(0,1fr);gap:3px;min-height:64px;padding:6px;border-right:1px solid var(--rule)}
+  .upgrade .badge{display:none}.upgrade b{font-size:12px}.upgrade small{font-size:10px;line-height:1.18}
+  .upgrade-price{margin:0;font-size:11px}.mail-offer{min-height:44px}
+}
+@media(max-width:350px){.switchname{display:none}.view-control,.sill strong,#district{font-size:10px}}
+
+#shedOffer.upgrade{display:flex;align-items:center;gap:8px;min-height:51px;padding:7px 4px;grid-column:1/-1}
+#shedOffer.upgrade[hidden]{display:none}
+#shedOffer .badge{display:block}
+#shedOffer .upgrade-price{margin-left:auto}
+#shedOffer:enabled{border-left:2px solid var(--brass)}
+
+/* A small work order below the till, separate from the yard image. */
+.annex{border-top:3px solid #bfa07a;border-bottom:1px solid var(--rule);margin:10px 0 14px;padding:8px 3px;color:var(--ink)}
+.annex-head,.annex-room{display:flex;justify-content:space-between;align-items:center;gap:7px;min-width:0}
+.annex-head h2{margin:0;font:700 17px Georgia,serif}
+.annex-head span,#annexBottleneck,#annexProgress,.annex-buffer{font:600 11px/1.25 var(--type)}
+.annex p{margin:3px 0 6px;font-size:12px;line-height:1.3;color:var(--muted)}
+#annexName{font:600 14px system-ui,sans-serif;color:var(--brass)}
+#annexOutput,#annexBonus{color:var(--ink)}
+.annex-room{min-height:51px;padding:4px 0;border-top:1px solid var(--rule)}
+.annex-room-copy{min-width:0;display:grid;gap:2px}.annex-room-name{font-size:13px}
+.annex-room-detail{font-size:11px;color:var(--muted)}
+.annex button,#annexMoveDialog button{min-height:44px;padding:4px 7px;border:1px solid #526365;background:#273a3d;color:var(--ink);font:600 11px/1.25 var(--type)}
+.annex button:enabled{border-color:#ad8858}
+.annex button:disabled{color:var(--muted);background:#202a2d}
+.annex-buy{max-width:46%;overflow-wrap:anywhere}
+#annexBuffers{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0;color:var(--muted)}
+#annexGoal{width:100%;height:8px;accent-color:#b69152}
+#annexMoveDialog{width:min(26rem,calc(100% - 24px));border:1px solid var(--rule);padding:14px;background:var(--desk);color:var(--ink)}
+#annexMoveDialog::backdrop{background:#071318d9}
+#annexMoveDialog h2{margin:8px 0;font:700 22px Georgia,serif}
+
+.annex-room[data-bottleneck=true] .annex-room-name{color:var(--brass)}
+
+/* A signed instruction slip, tucked into the existing work sheet. */
+.standing-order{margin:7px 0 10px;border-block:1px dashed #89775e}
+.standing-order summary{min-height:44px;padding:10px 3px;cursor:pointer;font:600 13px Georgia,serif;color:var(--ink)}
+.standing-order summary small{float:right;margin-left:5px;font:600 10px/1.5 var(--type);color:var(--brass)}
+.standing-order fieldset{margin:0;padding:0;border:0}
+.standing-order legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.standing-order label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;font:600 12px var(--type)}
+.standing-order input{width:17px;height:17px;margin:0 0 0 3px;accent-color:#c5a273}
+.standing-order #orderNext{color:var(--ink)}

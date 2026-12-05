@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./night-dispatch-icon-192.png">
   <link rel="manifest" href="./app.webmanifest">
   <meta name="description" content="Keep a tiny rainy freight depot moving. Work the switch, hire hands and open new freight lines.">
-  <link rel="stylesheet" href="./style-freight-annex-1.css"><script defer src="./sim-freight-annex-1.js"></script><script defer src="./yard-art-loading-shed-1.js"></script><script defer src="./scene-calm-dolly-1.js"></script><script defer src="./network-panel-freight-annex-checkin-2.js"></script><script defer src="./game-freight-annex-1.js"></script>
+  <link rel="stylesheet" href="./style-standing-order-1.css"><script defer src="./sim-standing-order-1.js"></script><script defer src="./yard-art-loading-shed-1.js"></script><script defer src="./scene-calm-dolly-1.js"></script><script defer src="./network-panel-standing-order-1.js"></script><script defer src="./game-standing-order-1.js"></script>
 </head>
 <body>
   <a class="skip" href="#track-switch">Jump to the track switch</a>
@@ -49,6 +49,17 @@
         <div class="annex-head"><h2 id="annexHeading">Freight annex</h2><span id="annexTier"></span></div>
         <b id="annexName"></b><p id="annexOutput"></p><p id="annexBottleneck"></p>
         <div id="annexRooms"></div><div id="annexBuffers" hidden></div>
+        <p id="orderUnlock" hidden></p>
+        <details class="standing-order" id="workSlip" hidden>
+          <summary><span>Standing order</span><small id="orderStamp">Manual</small></summary>
+          <p>Leave instructions for the night crew. They can spend up to half of future case earnings on machinery, even while you’re away. Nothing is charged when you sign.</p>
+          <fieldset><legend>Instructions for the crew</legend>
+            <label><input type="radio" name="nightOrder" value="off" checked> Keep the cash</label>
+            <label><input type="radio" name="nightOrder" value="flow"> Grow shipments</label>
+            <label><input type="radio" name="nightOrder" value="charter"> Prepare the move</label>
+          </fieldset>
+          <p id="orderNext"></p><p id="orderLast"></p>
+        </details>
         <p id="annexProgress"></p><progress id="annexGoal" aria-label="Cases shipped toward depot move"></progress>
         <p id="annexBonus"></p><p id="annexMoveReason"></p>
         <button id="annexMove" type="button" disabled>Move to the next depot</button>
