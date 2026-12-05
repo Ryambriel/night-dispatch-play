@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#202329">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101c20">
   <title>Night Dispatch · Canal Parcel Company</title>
   <meta name="apple-mobile-web-app-title" content="Night Dispatch">
   <link rel="apple-touch-icon" sizes="180x180" href="./night-dispatch-icon-180.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./night-dispatch-icon-192.png">
   <link rel="manifest" href="./app.webmanifest">
   <meta name="description" content="Keep a tiny rainy freight depot moving. Work the switch, hire hands and open new freight lines.">
-  <link rel="stylesheet" href="./style-night-shed-growth-1.css"><script defer src="./sim-night-shed-growth-1.js"></script><script defer src="./scene-night-mail-yard-1.js"></script><script defer src="./game-night-shed-growth-1.js"></script>
+  <link rel="stylesheet" href="./style-loading-shed-1.css"><script defer src="./sim-night-shed-growth-1.js"></script><script defer src="./yard-art-loading-shed-1.js"></script><script defer src="./scene-loading-shed-1.js"></script><script defer src="./game-loading-shed-live-1.js"></script>
 </head>
 <body>
   <a class="skip" href="#track-switch">Jump to the track switch</a>
@@ -17,17 +17,15 @@
       <h1 class="visually-hidden">Night Dispatch</h1>
       <section class="apron" aria-label="Freight yard">
         <div id="viewport">
-          <canvas id="depot" width="960" height="520" aria-label="A miniature freight yard with two working docks. Trucks and workers move parcels."></canvas>
+          <canvas id="depot" width="960" height="520" aria-label="A cutaway loading shed. Parcels cross the belt before trucks leave the yard."></canvas>
         </div>
-        <div class="yard-plate">
-          <svg class="company-mark" viewBox="0 0 33 23" fill="none" aria-hidden="true"><path d="M2 14.5h10M5 18h7M1 11h11" stroke="currentColor" stroke-width="2"/><path d="m13 7.7 8.4-4.3 8.5 4.3v8.8l-8.5 4.3-8.4-4.3Zm0 0 8.4 4.5 8.5-4.5m-8.5 4.5v8.6m-4.1-15.3 8.5 4.4v3.2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          <div><span class="company-name">Canal Parcel Co.</span><p class="district" id="district">Line 01</p></div>
-        </div>
-        <button id="camera" class="view-control" type="button" aria-label="Turn the yard view" aria-pressed="false" title="Turn the yard view (V)">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10c1-3.1 4.4-5.3 8.6-5.3 4.9 0 8.8 3.1 8.8 7s-3.9 7-8.8 7c-3 0-5.6-1-7.2-2.6"/><path d="M2.8 5.8 3 10.9l5-.2"/><path d="m9.5 11.7 2.7-1.4 2.7 1.4-2.7 1.5z"/></svg><span>Turn view</span>
-        </button>
         <p id="renderWarning" hidden>Depot view unavailable. Your line is still running.</p>
       </section>
+
+      <header class="sill">
+        <div class="sill-line"><strong>Loading shed</strong><p id="district">Line 01</p></div>
+        <button id="camera" class="view-control" type="button" aria-label="View the other dock" aria-pressed="false" title="View the other dock (V)">Other dock</button>
+      </header>
 
       <section class="switchyard" id="track-switch" aria-label="Mechanical route switch" tabindex="-1">
         <div class="switchname"><span>Track switch</span><b id="onlineRate"></b></div>
@@ -65,7 +63,7 @@
         <div id="franchise" tabindex="-1" hidden><b id="offerTitle"></b><p id="offerNote"></p><button type="button" id="expand">Open line</button></div>
       </section>
       <div class="desk-drawers">
-        <details class="notes"><summary>Night ledger</summary><p><b id="total">0</b> parcels sent · <b id="incoming">3</b> waiting at intake.</p><p>Split load feeds both docks. Buy parts when one part of the yard can't keep up. Finish the first three waybills to start leasing new freight lines.</p><p>Saved on this device. Your yard earns for up to 30 minutes while you're away.</p><p>Keys: 1, 2, 3 switch routes; 4 calls the Foreman when unlocked. V turns the view.</p></details>
+        <details class="notes"><summary>Night ledger</summary><p><b id="total">0</b> parcels sent · <b id="incoming">3</b> waiting at intake.</p><p>Split load feeds both docks. Buy parts when one part of the yard can't keep up. Finish the first three waybills to start leasing new freight lines.</p><p>Saved on this device. Your yard earns for up to 30 minutes while you're away.</p><p>Keys: 1, 2, 3 switch routes; 4 calls the Foreman when unlocked. V looks at the other dock.</p></details>
         <details class="notes settings"><summary>Settings</summary><button id="restart" type="button" aria-haspopup="dialog">Full restart</button></details>
       </div>
     </aside>
