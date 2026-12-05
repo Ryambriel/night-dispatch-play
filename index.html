@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./night-dispatch-icon-192.png">
   <link rel="manifest" href="./app.webmanifest">
   <meta name="description" content="Keep a tiny rainy freight depot moving. Work the switch, hire hands and open new freight lines.">
-  <link rel="stylesheet" href="./style-standing-order-1.css"><script defer src="./sim-standing-order-1.js"></script><script defer src="./yard-art-loading-shed-1.js"></script><script defer src="./scene-calm-dolly-1.js"></script><script defer src="./network-panel-standing-order-1.js"></script><script defer src="./game-standing-order-1.js"></script>
+  <link rel="stylesheet" href="./style-relief-hand-1.css"><script defer src="./sim-relief-hand-1.js"></script><script defer src="./yard-art-loading-shed-1.js"></script><script defer src="./scene-calm-dolly-1.js"></script><script defer src="./network-panel-relief-hand-1.js"></script><script defer src="./game-standing-order-1.js"></script>
 </head>
 <body>
   <a class="skip" href="#track-switch">Jump to the track switch</a>
@@ -49,6 +49,16 @@
         <div class="annex-head"><h2 id="annexHeading">Freight annex</h2><span id="annexTier"></span></div>
         <b id="annexName"></b><p id="annexOutput"></p><p id="annexBottleneck"></p>
         <div id="annexRooms"></div><div id="annexBuffers" hidden></div>
+        <details class="standing-order" id="handSlip" hidden>
+          <summary><span>Relief hand</span><small id="handStamp">Unassigned</small></summary>
+          <p>Your charter brought one extra pair of hands. Pick a station for this shift. The other two keep their usual pace, including while you’re away.</p>
+          <fieldset><legend>Relief hand assignment and resulting shipment rate</legend>
+            <label><input type="radio" name="nightHand" value="receiving"> Receiving <small data-hand-rate="receiving"></small></label>
+            <label><input type="radio" name="nightHand" value="sorting"> Sorting <small data-hand-rate="sorting"></small></label>
+            <label><input type="radio" name="nightHand" value="loading"> Loading <small data-hand-rate="loading"></small></label>
+          </fieldset>
+          <p>Rates are for the whole line once cases reach Loading. Reassign any time; a hand doesn’t count as a machine upgrade.</p>
+        </details>
         <p id="orderUnlock" hidden></p>
         <details class="standing-order" id="workSlip" hidden>
           <summary><span>Standing order</span><small id="orderStamp">Manual</small></summary>
