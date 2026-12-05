@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./night-dispatch-icon-192.png">
   <link rel="manifest" href="./app.webmanifest">
   <meta name="description" content="Keep a tiny rainy freight depot moving. Work the switch, hire hands and open new freight lines.">
-  <link rel="stylesheet" href="./style-loading-shed-1.css"><script defer src="./sim-night-shed-growth-1.js"></script><script defer src="./yard-art-loading-shed-1.js"></script><script defer src="./scene-loading-shed-1.js"></script><script defer src="./game-loading-shed-live-1.js"></script>
+  <link rel="stylesheet" href="./style-freight-annex-1.css"><script defer src="./sim-freight-annex-1.js"></script><script defer src="./yard-art-loading-shed-1.js"></script><script defer src="./scene-loading-shed-1.js"></script><script defer src="./network-panel-freight-annex-1.js"></script><script defer src="./game-freight-annex-1.js"></script>
 </head>
 <body>
   <a class="skip" href="#track-switch">Jump to the track switch</a>
@@ -45,6 +45,14 @@
 
     <aside class="counter" aria-label="Dispatch desk">
       <div class="till"><div><span>Depot till</span><strong id="cash">$0</strong></div><div><span>Per parcel</span><b id="fare">$2</b></div></div>
+      <section class="annex" id="freightAnnex" aria-labelledby="annexHeading" hidden>
+        <div class="annex-head"><h2 id="annexHeading">Freight annex</h2><span id="annexTier"></span></div>
+        <b id="annexName"></b><p id="annexOutput"></p><p id="annexBottleneck"></p>
+        <div id="annexRooms"></div><div id="annexBuffers" hidden></div>
+        <p id="annexProgress"></p><progress id="annexGoal" aria-label="Cases shipped toward depot move"></progress>
+        <p id="annexBonus"></p><p id="annexMoveReason"></p>
+        <button id="annexMove" type="button" disabled>Move to the next depot</button>
+      </section>
       <section class="rack" aria-labelledby="partsTitle">
         <header><h2 id="partsTitle">Parts counter</h2></header>
         <button type="button" class="upgrade" id="shedOffer" hidden>
@@ -68,9 +76,13 @@
       </div>
     </aside>
     <p id="notice" role="status" aria-live="polite" hidden></p>
-    <dialog id="restartDialog" aria-labelledby="restartTitle" aria-describedby="restartDescription">
+    <dialog id="annexMoveDialog" aria-labelledby="annexMoveName" aria-describedby="annexMoveTerms">
+    <h2 id="annexMoveName">Move to the next depot?</h2><p id="annexMoveTerms"></p>
+    <div class="restart-actions"><button id="annexStay" type="button">Stay here</button><button id="annexSign" type="button">Sign the move</button></div>
+  </dialog>
+  <dialog id="restartDialog" aria-labelledby="restartTitle" aria-describedby="restartDescription">
       <p class="restart-label">Depot settings</p><h2 id="restartTitle">Are you sure?</h2>
-      <p id="restartDescription">Restart from the first waybill? This permanently erases your cash, shipping record, orders, unlocked lines, Night Mail and upgrades on this device.</p>
+      <p id="restartDescription">Restart from the first waybill? This permanently erases your cash, shipping record, orders, unlocked lines, Night Mail, annex charters and upgrades on this device.</p>
       <form method="dialog" class="restart-actions"><button type="submit" autofocus>Cancel</button><button id="confirmRestart" type="button">Restart depot</button></form>
     </dialog>
   </main>
