@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./night-dispatch-icon-192.png">
   <link rel="manifest" href="./app.webmanifest">
   <meta name="description" content="Keep a tiny rainy freight depot moving. Work the switch, hire hands and open new freight lines.">
-  <link rel="stylesheet" href="./style-night-mail-yard-1.css"><script defer src="./sim-night-mail-yard-1.js"></script><script defer src="./scene-night-mail-yard-1.js"></script><script defer src="./game-night-mail-yard-2.js"></script>
+  <link rel="stylesheet" href="./style-night-shed-growth-1.css"><script defer src="./sim-night-shed-growth-1.js"></script><script defer src="./scene-night-mail-yard-1.js"></script><script defer src="./game-night-shed-growth-1.js"></script>
 </head>
 <body>
   <a class="skip" href="#track-switch">Jump to the track switch</a>
@@ -49,6 +49,11 @@
       <div class="till"><div><span>Depot till</span><strong id="cash">$0</strong></div><div><span>Per parcel</span><b id="fare">$2</b></div></div>
       <section class="rack" aria-labelledby="partsTitle">
         <header><h2 id="partsTitle">Parts counter</h2></header>
+        <button type="button" class="upgrade" id="shedOffer" hidden>
+          <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 20V10l9-6 9 6v10H3zm5 0V12h8v8m-8-5h8m-8 2.5h8"/></svg></span>
+          <span><b id="shedName">Extend the loading shed</b><small id="shedDetail"></small></span>
+          <span class="upgrade-price" id="shedPrice"></span>
+        </button>
         <div id="upgradeList"></div>
         <div id="growthShop" hidden></div>
       </section>
